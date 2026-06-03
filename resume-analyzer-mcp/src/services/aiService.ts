@@ -8,7 +8,6 @@ dotenv.config();
  * Retrieve Gemini API key from environment or fallback to the provided key.
  */
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-// Mistral configuration (fallback to 'MISTRAL' env variable you added)
 const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY || process.env.MISTRAL || "";
 const MISTRAL_MODEL = process.env.MISTRAL_MODEL || "mistral-large";
 /**
@@ -91,7 +90,6 @@ function cleanJsonResponse(content: string): string {
   return trimmed;
 }
 
-// Provider selection: use Mistral if API key is present, otherwise fallback to Gemini
 export const callOllama = async (prompt: string): Promise<AIResponse> => {
   let response: AIResponse;
   if (MISTRAL_API_KEY) {

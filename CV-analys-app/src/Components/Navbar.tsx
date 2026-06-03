@@ -1,6 +1,6 @@
 import "../App.css";
 
-export default function Navbar({ tab, setTab, hasResult }) {
+export default function Navbar({ tab, setTab, hasResult }: { tab: string; setTab: (tab: string) => void; hasResult: boolean }) {
   const tabs = [
     { id: "upload", label: "Resume", icon: "📄" },
     { id: "tools", label: "Tools", icon: "⚡" },
@@ -9,7 +9,6 @@ export default function Navbar({ tab, setTab, hasResult }) {
 
   return (
     <header className="app-navbar">
-      {/* Brand */}
       <div className="navbar-brand">
         <div className="brand-icon">🤖</div>
         <div className="brand-text">
@@ -18,7 +17,6 @@ export default function Navbar({ tab, setTab, hasResult }) {
         </div>
       </div>
 
-      {/* Center nav pills */}
       <nav className="navbar-center" aria-label="Main navigation">
         {tabs.map((t) => (
           <button
@@ -35,7 +33,6 @@ export default function Navbar({ tab, setTab, hasResult }) {
         ))}
       </nav>
 
-      {/* Actions */}
       <nav className="navbar-actions">
         <a
           href="#"

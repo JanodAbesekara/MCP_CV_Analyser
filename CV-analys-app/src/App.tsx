@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import "./App.css";
 import Navbar from "./Components/Navbar";
 import UploadPage from "./Components/UploadPage";
 import ToolsPage from "./Components/ToolsPage";
-import ResultsPage from "./components/ResultsPage";
+import ResultsPage from "./Components/ResultsPage";
 
 const API_BASE =
   typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE
@@ -11,30 +11,26 @@ const API_BASE =
     : "http://localhost:3001";
 
 export default function App() {
-  /* ── Resume state ── */
-  const [resumeFile, setResumeFile]   = useState(null);
-  const [resumeText, setResumeText]   = useState("");
-  const [uploadInfo, setUploadInfo]   = useState(null);
+  const [resumeFile, setResumeFile]   = useState<File | null>(null);
+  const [resumeText, setResumeText]   = useState<string>("");
+  const [uploadInfo, setUploadInfo]   = useState<{ filename: string; pageCount: number } | null>(null);
 
-  /* ── Tool / context state ── */
-  const [tool, setTool]               = useState("analyze_resume");
-  const [jobDescription, setJobDescription] = useState("");
-  const [jobTitle, setJobTitle]       = useState("");
-  const [companyName, setCompanyName] = useState("");
-  const [targetRole, setTargetRole]   = useState("");
-  const [industry, setIndustry]       = useState("");
-  const [targetLevel, setTargetLevel] = useState("");
+  const [tool, setTool]               = useState<string>("analyze_resume");
+  const [jobDescription, setJobDescription] = useState<string>("");
+  const [jobTitle, setJobTitle]       = useState<string>("");
+  const [companyName, setCompanyName] = useState<string>("");
+  const [targetRole, setTargetRole]   = useState<string>("");
+  const [industry, setIndustry]       = useState<string>("");
+  const [targetLevel, setTargetLevel] = useState<string>("");
 
-  /* ── UI state ── */
-  const [result, setResult]           = useState(null);
-  const [loading, setLoading]         = useState(false);
-  const [loadingStage, setLoadingStage] = useState("");
-  const [error, setError]             = useState(null);
-  const [tab, setTab]                 = useState("upload");
+  const [result, setResult]           = useState<any>(null);
+  const [loading, setLoading]         = useState<boolean>(false);
+  const [loadingStage, setLoadingStage] = useState<string>("");
+  const [error, setError]             = useState<string | null>(null);
+  const [tab, setTab]                 = useState<string>("upload");
 
   const clearResult = () => { setResult(null); setError(null); };
 
-  /* ── Upload handler ── */
   const handleUpload = async () => {
     if (!resumeFile) { setError("Please select a PDF file."); return; }
     setLoading(true); setError(null); setLoadingStage("Parsing PDF…");
@@ -47,14 +43,13 @@ export default function App() {
       setResumeText(body.text ?? "");
       setUploadInfo({ filename: body.filename, pageCount: body.pageCount });
       setTab("tools");
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     } finally {
       setLoading(false); setLoadingStage("");
     }
   };
 
-  /* ── Analyze handler ── */
   const handleAnalyze = async () => {
     if (!resumeText.trim()) { setError("Please upload or paste a resume first."); return; }
     setLoading(true); setError(null); setResult(null);
@@ -73,20 +68,18 @@ export default function App() {
       if (!res.ok) throw new Error(json?.error || "Analysis failed");
       setResult(json.result ?? json);
       setTab("result");
-    } catch (e) {
+    } catch (e: any) {
       setError(e.message);
     } finally {
       setLoading(false); setLoadingStage("");
     }
   };
 
-  /* ── Render ── */
   return (
     <div className="app-shell">
       <Navbar tab={tab} setTab={setTab} hasResult={!!result} />
 
       <main className="app-main">
-        {/* Hero */}
         <div className="hero-panel">
           <div className="hero-text">
             <h1>
@@ -105,7 +98,6 @@ export default function App() {
           </div>
         </div>
 
-        {/* Page content */}
         <div className="workspace-grid">
           <div>
             {tab === "upload" && (
@@ -150,7 +142,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Right panel — quick tips sidebar */}
           <div>
             <div className="card animate-in" style={{ animationDelay: "0.1s" }}>
               <h2>
@@ -172,7 +163,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Stats card */}
             <div className="card animate-in" style={{ marginTop: 18, animationDelay: "0.15s" }}>
               <h2>
                 <span className="icon-wrap">✦</span>

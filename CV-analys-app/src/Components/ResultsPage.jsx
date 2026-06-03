@@ -1,5 +1,5 @@
 import "../App.css";
-import ResultView from "../components/ResultView";
+import ResultView from "../Components/ResultView";
 
 export default function ResultsPage({
   tool,

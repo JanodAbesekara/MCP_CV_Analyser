@@ -136,7 +136,7 @@ export default function ResultView({ tool, result }) {
 
   if (tool === "ats_score") {
     const score = result.score ?? result.atsScore ?? result.overall_score ?? result.overallScore;
-    const feedback = result.feedback ?? result.suggestions ?? result.improvements;
+    const feedback = result.explanation ?? result.feedback ?? result.suggestions ?? result.improvements;
     const keywords = result.keywords ?? result.matchedKeywords ?? result.matched_keywords;
     const missing = result.missingKeywords ?? result.missing_keywords ?? result.missing;
     return (
@@ -163,14 +163,23 @@ export default function ResultView({ tool, result }) {
             <div>{missing.map((k, i) => <Badge key={i} color="red">{k}</Badge>)}</div>
           </SectionCard>
         )}
-        <FallbackExtra result={result} skip={["score","atsScore","overall_score","overallScore","feedback","suggestions","improvements","keywords","matchedKeywords","matched_keywords","missingKeywords","missing_keywords","missing"]} />
+        {result.formattingIssues?.length > 0 && (
+          <SectionCard title="Formatting Issues" accent="#fbbf24">
+            <BulletList items={result.formattingIssues} />
+          </SectionCard>
+        )}
+        {result.missingSections?.length > 0 && (
+          <SectionCard title="Missing Sections" accent="#fb7185">
+            <BulletList items={result.missingSections} />
+          </SectionCard>
+        )}
+        <FallbackExtra result={result} skip={["score","atsScore","overall_score","overallScore","feedback","suggestions","improvements","keywords","matchedKeywords","matched_keywords","missingKeywords","missing_keywords","missing","explanation","formattingIssues","missingSections"]} />
       </div>
     );
   }
 
   if (tool === "analyze_resume") {
-    const name = result.name ?? result.candidate_name ?? result.candidateName;
-    const contact = result.contact ?? result.contactInfo ?? result.contact_info;
+    const name = result.fullName ?? result.name ?? result.candidate_name ?? result.candidateName;
     const summary = result.summary ?? result.profile ?? result.objective;
     const skills = result.skills ?? result.technicalSkills ?? result.technical_skills;
     const softSkills = result.softSkills ?? result.soft_skills;
@@ -178,14 +187,20 @@ export default function ResultView({ tool, result }) {
     const education = result.education;
     const certs = result.certifications ?? result.certificates;
     const langs = result.languages;
+    
+    const contact = {
+      Email: result.email,
+      Phone: result.phone,
+      LinkedIn: result.linkedin,
+      GitHub: result.github
+    };
+
     return (
       <div className="animate-in">
-        {(name || contact) && (
+        {(name || result.email || result.phone || result.linkedin || result.github) && (
           <SectionCard title="Profile" accent="#7c5cfc">
             {name && <p style={{ fontWeight: 700, fontSize: "1rem", color: "var(--text-primary)", marginBottom: 10 }}>{name}</p>}
-            {contact && typeof contact === "object"
-              ? Object.entries(contact).map(([k, v]) => <KV key={k} label={k} value={v} />)
-              : typeof contact === "string" && <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>{contact}</p>}
+            {Object.entries(contact).map(([k, v]) => <KV key={k} label={k} value={v} />)}
           </SectionCard>
         )}
         {summary && (
@@ -246,60 +261,63 @@ export default function ResultView({ tool, result }) {
             <div>{langs.map((l, i) => <Badge key={i} color="green">{l}</Badge>)}</div>
           </SectionCard>
         )}
-        <FallbackExtra result={result} skip={["name","candidate_name","candidateName","contact","contactInfo","contact_info","summary","profile","objective","skills","technicalSkills","technical_skills","softSkills","soft_skills","experience","workExperience","work_experience","education","certifications","certificates","languages"]} />
+        <FallbackExtra result={result} skip={["fullName","name","candidate_name","candidateName","contact","contactInfo","contact_info","summary","profile","objective","skills","technicalSkills","technical_skills","softSkills","soft_skills","experience","workExperience","work_experience","education","certifications","certificates","languages","email","phone","linkedin","github","yearsOfExperience"]} />
       </div>
     );
   }
 
   if (tool === "job_match") {
-    const score = result.matchScore ?? result.match_score ?? result.score ?? result.compatibility;
+    const score = result.matchPercentage ?? result.matchScore ?? result.match_score ?? result.score ?? result.compatibility;
     const strengths = result.strengths ?? result.matchingSkills ?? result.matching_skills;
-    const gaps = result.gaps ?? result.missingSkills ?? result.missing_skills;
-    const recommendation = result.recommendation ?? result.summary ?? result.verdict;
+    const gaps = result.missingSkills ?? result.gaps ?? result.missing_skills;
+    const recommendationsList = result.recommendations ?? result.recommendation ?? result.summary ?? result.verdict;
     return (
       <div className="animate-in">
         {score !== undefined && <div style={{ display: "flex", justifyContent: "center", marginBottom: 24 }}><ScoreRing score={score} label="Match Score" /></div>}
-        {recommendation && <SectionCard title="Recommendation" accent="#7c5cfc"><p style={{ margin: 0, fontSize: "0.875rem", lineHeight: 1.65, color: "var(--text-secondary)" }}>{recommendation}</p></SectionCard>}
+        {recommendationsList && (
+          <SectionCard title="Recommendations" accent="#7c5cfc">
+            {Array.isArray(recommendationsList)
+              ? <BulletList items={recommendationsList} />
+              : <p style={{ margin: 0, fontSize: "0.875rem", lineHeight: 1.65, color: "var(--text-secondary)" }}>{recommendationsList}</p>}
+          </SectionCard>
+        )}
         {strengths?.length > 0 && <SectionCard title="Matching Strengths" accent="#34d399"><BulletList items={strengths} /></SectionCard>}
         {gaps?.length > 0 && <SectionCard title="Gaps to Address" accent="#fb7185"><BulletList items={gaps} /></SectionCard>}
-        <FallbackExtra result={result} skip={["matchScore","match_score","score","compatibility","strengths","matchingSkills","matching_skills","gaps","missingSkills","missing_skills","recommendation","summary","verdict"]} />
+        <FallbackExtra result={result} skip={["matchPercentage","matchScore","match_score","score","compatibility","strengths","matchingSkills","matching_skills","gaps","missingSkills","missing_skills","recommendation","recommendations","summary","verdict","jobTitle"]} />
       </div>
     );
   }
 
   if (tool === "cover_letter") {
-    const letter = result.coverLetter ?? result.cover_letter ?? result.letter ?? result.content ?? (typeof result === "string" ? result : null);
+    const letter = result.content ?? result.coverLetter ?? result.cover_letter ?? result.letter ?? (typeof result === "string" ? result : null);
     return (
       <div className="animate-in">
         {letter && <SectionCard title="Cover Letter" accent="#7c5cfc"><pre className="cover-letter-pre">{letter}</pre></SectionCard>}
-        <FallbackExtra result={result} skip={["coverLetter","cover_letter","letter","content"]} />
+        <FallbackExtra result={result} skip={["coverLetter","cover_letter","letter","content","jobTitle","companyName"]} />
       </div>
     );
   }
 
   if (tool === "interview_questions") {
-    const questions = result.questions ?? result.interviewQuestions ?? result.interview_questions;
-    const behavioral = result.behavioral ?? result.behavioralQuestions;
-    const technical = result.technical ?? result.technicalQuestions;
-    const situational = result.situational ?? result.situationalQuestions;
+    const behavioral = result.hrQuestions ?? result.behavioral ?? result.behavioralQuestions;
+    const technical = result.technicalQuestions ?? result.technical;
+    const situational = result.systemDesignQuestions ?? result.situational ?? result.situationalQuestions;
+    const projectBased = result.projectBasedQuestions;
     return (
       <div className="animate-in">
-        {questions && (
-          <SectionCard title="Interview Questions" accent="#7c5cfc">
-            {Array.isArray(questions) ? <QList items={questions} /> : <p style={{ fontSize: "0.875rem" }}>{questions}</p>}
-          </SectionCard>
-        )}
-        {behavioral?.length > 0 && <SectionCard title="Behavioral Questions" accent="#a78bfa"><QList items={behavioral} /></SectionCard>}
+        {behavioral?.length > 0 && <SectionCard title="HR / Behavioral Questions" accent="#a78bfa"><QList items={behavioral} /></SectionCard>}
         {technical?.length > 0 && <SectionCard title="Technical Questions" accent="#38bdf8"><QList items={technical} /></SectionCard>}
-        {situational?.length > 0 && <SectionCard title="Situational Questions" accent="#fbbf24"><QList items={situational} /></SectionCard>}
-        <FallbackExtra result={result} skip={["questions","interviewQuestions","interview_questions","behavioral","behavioralQuestions","technical","technicalQuestions","situational","situationalQuestions"]} />
+        {projectBased?.length > 0 && <SectionCard title="Project-Based Questions" accent="#34d399"><QList items={projectBased} /></SectionCard>}
+        {situational?.length > 0 && <SectionCard title="System Design Questions" accent="#fbbf24"><QList items={situational} /></SectionCard>}
+        <FallbackExtra result={result} skip={["questions","interviewQuestions","interview_questions","behavioral","behavioralQuestions","technical","technicalQuestions","situational","situationalQuestions","hrQuestions","projectBasedQuestions","systemDesignQuestions"]} />
       </div>
     );
   }
 
   if (tool === "roadmap") {
     const phases = result.phases ?? result.steps ?? result.roadmap ?? result.milestones;
-    const overview = result.overview ?? result.summary;
+    const overview = result.overallGoal ?? result.overview ?? result.summary;
+    const metrics = result.successMetrics;
     return (
       <div className="animate-in">
         {overview && <SectionCard title="Overview" accent="#7c5cfc"><p style={{ margin: 0, fontSize: "0.875rem", lineHeight: 1.65, color: "var(--text-secondary)" }}>{overview}</p></SectionCard>}
@@ -312,124 +330,200 @@ export default function ResultView({ tool, result }) {
                   {i < phases.length - 1 && <div className="phase-line" />}
                 </div>
                 <div className="phase-content">
-                  <p className="phase-title">{phase.phase ?? phase.title ?? phase.milestone ?? `Step ${i + 1}`}</p>
-                  {phase.duration && <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 6 }}>⏱ {phase.duration}</p>}
-                  {phase.description && <p className="phase-desc">{phase.description}</p>}
+                  <p className="phase-title">{phase.month ?? phase.phase ?? phase.title ?? phase.milestone ?? `Step ${i + 1}`}</p>
+                  {phase.focus && <p className="phase-desc" style={{ fontWeight: 600, color: "var(--text-primary)" }}>{phase.focus}</p>}
                   {phase.skills?.length > 0 && <div style={{ marginBottom: 6 }}>{phase.skills.map((s, j) => <Badge key={j} color="violet">{s}</Badge>)}</div>}
-                  {phase.actions && <BulletList items={phase.actions} />}
+                  {phase.projects?.length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      <strong style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>Projects:</strong>
+                      <BulletList items={phase.projects} />
+                    </div>
+                  )}
+                  {phase.resources?.length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      <strong style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>Resources:</strong>
+                      <BulletList items={phase.resources} />
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
           </SectionCard>
         )}
-        <FallbackExtra result={result} skip={["phases","steps","roadmap","milestones","overview","summary"]} />
+        {metrics?.length > 0 && (
+          <SectionCard title="Success Metrics" accent="#38bdf8">
+            <BulletList items={metrics} />
+          </SectionCard>
+        )}
+        <FallbackExtra result={result} skip={["phases","steps","roadmap","milestones","overview","summary","overallGoal","duration","successMetrics"]} />
       </div>
     );
   }
 
   if (tool === "skill_gaps") {
-    const currentSkills = result.currentSkills ?? result.current_skills ?? result.existing_skills;
-    const gaps = result.gaps ?? result.skillGaps ?? result.skill_gaps ?? result.missing;
-    const recommendations = result.recommendations ?? result.learning_resources ?? result.resources;
+    const currentLevel = result.currentLevel;
+    const gaps = result.missingSkills ?? result.gaps ?? result.skillGaps ?? result.skill_gaps ?? result.missing;
+    const priority = result.developmentPriority;
+    const required = result.marketRequiredSkills;
     return (
       <div className="animate-in">
-        {currentSkills?.length > 0 && <SectionCard title="Current Skills" accent="#34d399"><div>{currentSkills.map((s, i) => <Badge key={i} color="green">{s}</Badge>)}</div></SectionCard>}
+        {currentLevel && (
+          <SectionCard title="Current Level Assessment" accent="#7c5cfc">
+            <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>{currentLevel}</p>
+          </SectionCard>
+        )}
         {gaps?.length > 0 && (
-          <SectionCard title="Skill Gaps" accent="#fb7185">
+          <SectionCard title="Missing Skills" accent="#fb7185">
             {gaps.map((g, i) => (
               <div key={i} style={{ marginBottom: 10 }}>
-                {typeof g === "object"
-                  ? (<><p style={{ fontWeight: 600, fontSize: "0.875rem", color: "var(--text-primary)", marginBottom: 3 }}>{g.skill ?? g.name}</p>
-                    {g.importance && <Badge color="red">{g.importance}</Badge>}
-                    {g.description && <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: 4 }}>{g.description}</p>}</>)
-                  : <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>{g}</p>}
+                <p style={{ fontWeight: 600, fontSize: "0.875rem", color: "var(--text-primary)", marginBottom: 3 }}>
+                  {g.skill ?? g.name}
+                  {g.level && <span style={{ marginLeft: 8, fontSize: "0.75rem", color: "var(--text-muted)" }}>({g.level})</span>}
+                </p>
+                {g.importance && <Badge color={g.importance === "Critical" ? "red" : "amber"}>{g.importance}</Badge>}
+                {g.resources?.length > 0 && (
+                  <div style={{ marginTop: 6, paddingLeft: 12, borderLeft: "2px solid var(--border-subtle)" }}>
+                    <small style={{ color: "var(--text-muted)" }}>Learning Resources:</small>
+                    <BulletList items={g.resources} />
+                  </div>
+                )}
               </div>
             ))}
           </SectionCard>
         )}
-        {recommendations?.length > 0 && <SectionCard title="Learning Recommendations" accent="#7c5cfc"><BulletList items={recommendations} /></SectionCard>}
-        <FallbackExtra result={result} skip={["currentSkills","current_skills","existing_skills","gaps","skillGaps","skill_gaps","missing","recommendations","learning_resources","resources"]} />
+        {priority?.length > 0 && (
+          <SectionCard title="Development Priorities" accent="#fbbf24">
+            <BulletList items={priority.map((p) => `${p.skill} (${p.importance} importance)`)} />
+          </SectionCard>
+        )}
+        {required?.length > 0 && (
+          <SectionCard title="Market Required Skills" accent="#38bdf8">
+            <BulletList items={required.map((r) => `${r.skill} (${r.level})`)} />
+          </SectionCard>
+        )}
+        <FallbackExtra result={result} skip={["currentSkills","current_skills","existing_skills","gaps","skillGaps","skill_gaps","missing","recommendations","learning_resources","resources","currentLevel","missingSkills","developmentPriority","marketRequiredSkills","topMissingSkills"]} />
       </div>
     );
   }
 
   if (tool === "improve_resume") {
     const suggestions = result.suggestions ?? result.improvements ?? result.recommendations;
-    const rewritten = result.rewritten ?? result.improved ?? result.revisedBullets ?? result.revised_bullets;
-    const summary = result.summary ?? result.overview;
+    const improvedBullets = result.improvedBulletPoints;
+    const rewritten = result.weakSectionsRewritten ?? result.rewritten ?? result.improved ?? result.revisedBullets ?? result.revised_bullets;
+    const summary = result.professionalSummary ?? result.summary ?? result.overview;
     return (
       <div className="animate-in">
-        {summary && <SectionCard title="Overview" accent="#7c5cfc"><p style={{ margin: 0, fontSize: "0.875rem", lineHeight: 1.65, color: "var(--text-secondary)" }}>{summary}</p></SectionCard>}
-        {suggestions?.length > 0 && <SectionCard title="Suggestions" accent="#a78bfa"><BulletList items={suggestions} /></SectionCard>}
-        {rewritten && (
-          <SectionCard title="Improved Content" accent="#34d399">
-            {Array.isArray(rewritten)
-              ? <BulletList items={rewritten} />
-              : <pre className="rc-pre">{typeof rewritten === "object" ? JSON.stringify(rewritten, null, 2) : rewritten}</pre>}
+        {summary && (
+          <SectionCard title="Improved Professional Summary" accent="#7c5cfc">
+            <p style={{ margin: 0, fontSize: "0.875rem", lineHeight: 1.7, color: "var(--text-secondary)" }}>{summary}</p>
           </SectionCard>
         )}
-        <FallbackExtra result={result} skip={["suggestions","improvements","recommendations","rewritten","improved","revisedBullets","revised_bullets","summary","overview"]} />
+        {suggestions?.length > 0 && (
+          <SectionCard title="Suggestions" accent="#a78bfa">
+            <BulletList items={suggestions} />
+          </SectionCard>
+        )}
+        {improvedBullets?.length > 0 && (
+          <SectionCard title="Improved Bullet Points" accent="#34d399">
+            <BulletList items={improvedBullets} />
+          </SectionCard>
+        )}
+        {rewritten?.length > 0 && (
+          <SectionCard title="Weak Sections Rewritten" accent="#fbbf24">
+            {rewritten.map((r, i) => (
+              <div key={i} style={{ marginBottom: 12 }}>
+                <p style={{ fontWeight: 600, fontSize: "0.875rem", color: "var(--text-primary)", marginBottom: 4 }}>{r.section}</p>
+                <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--text-muted)", fontStyle: "italic" }}>{r.improvement}</p>
+              </div>
+            ))}
+          </SectionCard>
+        )}
+        <FallbackExtra result={result} skip={["suggestions","improvements","recommendations","rewritten","improved","revisedBullets","revised_bullets","summary","overview","professionalSummary","improvedBulletPoints","weakSectionsRewritten"]} />
       </div>
     );
   }
 
   if (tool === "job_recommendations") {
-    const jobs = result.jobs ?? result.recommendations ?? result.roles ?? result.positions;
+    const jobs = result.topRecommendations ?? result.jobs ?? result.recommendations ?? result.roles ?? result.positions;
+    const path = result.careerPath;
+    const demand = result.marketDemand;
     return (
       <div className="animate-in">
         {Array.isArray(jobs) && jobs.map((job, i) => (
-          <SectionCard key={i} title={job.title ?? job.role ?? job.position ?? `Job ${i + 1}`} accent={accents[i % accents.length]}>
-            {job.company && <KV label="Company" value={job.company} />}
-            {(job.salaryRange ?? job.salary) && <KV label="Salary" value={job.salaryRange ?? job.salary} />}
-            {(job.matchScore ?? job.match) && <KV label="Match" value={`${job.matchScore ?? job.match}%`} />}
-            {job.description && <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: 6 }}>{job.description}</p>}
-            {(job.requiredSkills ?? job.skills)?.length > 0 && (
-              <div style={{ marginTop: 8 }}>{(job.requiredSkills ?? job.skills).map((s, j) => <Badge key={j} color="violet">{s}</Badge>)}</div>
+          <SectionCard key={i} title={job.jobTitle ?? job.title ?? job.role ?? job.position ?? `Job ${i + 1}`} accent={accents[i % accents.length]}>
+            {job.matchPercentage && <KV label="Match Score" value={`${job.matchPercentage}%`} />}
+            {job.reasonForMatch && <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: 6 }}>{job.reasonForMatch}</p>}
+            {job.requiredMissingSkills?.length > 0 && (
+              <div style={{ marginTop: 8 }}>
+                <small style={{ color: "var(--text-muted)" }}>Missing Skills:</small>
+                <div>{job.requiredMissingSkills.map((s, j) => <Badge key={j} color="red">{s}</Badge>)}</div>
+              </div>
+            )}
+            {job.suggestedNextSteps?.length > 0 && (
+              <div style={{ marginTop: 8 }}>
+                <small style={{ color: "var(--text-muted)" }}>Next Steps:</small>
+                <BulletList items={job.suggestedNextSteps} />
+              </div>
             )}
           </SectionCard>
         ))}
-        <FallbackExtra result={result} skip={["jobs","recommendations","roles","positions"]} />
+        {path && (
+          <SectionCard title="Recommended Trajectory" accent="#7c5cfc">
+            <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>{path}</p>
+          </SectionCard>
+        )}
+        {demand && (
+          <SectionCard title="Market Demand Analysis" accent="#38bdf8">
+            <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-secondary)" }}>{demand}</p>
+          </SectionCard>
+        )}
+        <FallbackExtra result={result} skip={["jobs","recommendations","roles","positions","topRecommendations","careerPath","marketDemand"]} />
       </div>
     );
   }
 
   if (tool === "comprehensive") {
-    const sections = [
-      { key: "resumeAnalysis", label: "Resume", icon: "📄", subtool: "analyze_resume" },
-      { key: "atsScore", label: "ATS Score", icon: "🎯", subtool: "ats_score" },
-      { key: "skillGaps", label: "Skill Gaps", icon: "📊", subtool: "skill_gaps" },
-      { key: "jobRecommendations", label: "Jobs", icon: "💼", subtool: "job_recommendations" },
-      { key: "careerRoadmap", label: "Roadmap", icon: "🗺️", subtool: "roadmap" },
-      { key: "interviewQuestions", label: "Interview", icon: "🎤", subtool: "interview_questions" },
-      { key: "resumeImprovements", label: "Improve", icon: "✏️", subtool: "improve_resume" },
-      { key: "coverLetter", label: "Cover Letter", icon: "💌", subtool: "cover_letter" },
-      { key: "jobMatch", label: "Job Match", icon: "🔗", subtool: "job_match" },
-      { key: "finalSummary", label: "Summary", icon: "✦", subtool: null },
-    ];
-    const available = sections.filter((s) => result[s.key]);
-    const [active, setActive] = useState(available[0]?.key ?? "");
-    const activeSection = sections.find((s) => s.key === active);
-    return (
-      <div>
-        <div className="comp-tabs">
-          {available.map((s) => (
-            <button key={s.key} className={`comp-tab ${active === s.key ? "active" : ""}`} onClick={() => setActive(s.key)}>
-              {s.icon} {s.label}
-            </button>
-          ))}
-        </div>
-        {activeSection?.subtool
-          ? <ResultView tool={activeSection.subtool} result={result[active]} />
-          : result[active] && (
-            <SectionCard title={activeSection?.label ?? active} accent="#7c5cfc">
-              {typeof result[active] === "string"
-                ? <p style={{ margin: 0, fontSize: "0.875rem", lineHeight: 1.65, color: "var(--text-secondary)" }}>{result[active]}</p>
-                : <pre className="rc-pre">{JSON.stringify(result[active], null, 2)}</pre>}
-            </SectionCard>
-          )}
-      </div>
-    );
+    return <ComprehensiveResultView result={result} />;
   }
 
   return <FallbackView result={result} />;
+}
+
+function ComprehensiveResultView({ result }) {
+  const sections = [
+    { key: "resumeAnalysis", label: "Resume", icon: "📄", subtool: "analyze_resume" },
+    { key: "atsScore", label: "ATS Score", icon: "🎯", subtool: "ats_score" },
+    { key: "skillGaps", label: "Skill Gaps", icon: "📊", subtool: "skill_gaps" },
+    { key: "jobRecommendations", label: "Jobs", icon: "💼", subtool: "job_recommendations" },
+    { key: "careerRoadmap", label: "Roadmap", icon: "🗺️", subtool: "roadmap" },
+    { key: "interviewQuestions", label: "Interview", icon: "🎤", subtool: "interview_questions" },
+    { key: "resumeImprovements", label: "Improve", icon: "✏️", subtool: "improve_resume" },
+    { key: "coverLetter", label: "Cover Letter", icon: "💌", subtool: "cover_letter" },
+    { key: "jobMatch", label: "Job Match", icon: "🔗", subtool: "job_match" },
+    { key: "finalSummary", label: "Summary", icon: "✦", subtool: null },
+  ];
+  const available = sections.filter((s) => result[s.key]);
+  const [active, setActive] = useState(available[0]?.key ?? "");
+  const activeSection = sections.find((s) => s.key === active);
+
+  return (
+    <div>
+      <div className="comp-tabs">
+        {available.map((s) => (
+          <button key={s.key} className={`comp-tab ${active === s.key ? "active" : ""}`} onClick={() => setActive(s.key)}>
+            {s.icon} {s.label}
+          </button>
+        ))}
+      </div>
+      {activeSection?.subtool
+        ? <ResultView tool={activeSection.subtool} result={result[active]} />
+        : result[active] && (
+          <SectionCard title={activeSection?.label ?? active} accent="#7c5cfc">
+            {typeof result[active] === "string"
+              ? <p style={{ margin: 0, fontSize: "0.875rem", lineHeight: 1.65, color: "var(--text-secondary)" }}>{result[active]}</p>
+              : <pre className="rc-pre">{JSON.stringify(result[active], null, 2)}</pre>}
+          </SectionCard>
+        )}
+    </div>
+  );
 }

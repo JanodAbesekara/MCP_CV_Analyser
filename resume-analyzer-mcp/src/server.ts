@@ -6,10 +6,8 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
-// Import services
 import { parsePDF } from "./services/parserService.js";
 
-// Import tools
 import { analyzeResume } from "./tools/analyzeResume.js";
 import { calculateATSScore } from "./tools/atsScore.js";
 import { matchJob } from "./tools/jobMatch.js";
@@ -21,7 +19,6 @@ import { analyzeSkillGaps } from "./tools/skillGapAnalyzer.js";
 import { recommendJobs } from "./tools/jobRecommendations.js";
 import { generateFinalSummary, formatAnalysisReport } from "./utils/analysisUtils.js";
 
-// Initialize MCP Server
 const server = new Server(
   {
     name: "AI-Career-Coach-Agent",
@@ -34,7 +31,6 @@ const server = new Server(
   }
 );
 
-// Define all available tools
 const tools: Tool[] = [
   {
     name: "parse_resume_pdf",
@@ -243,7 +239,6 @@ const tools: Tool[] = [
   },
 ];
 
-// Tool execution handler
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
   const typedArgs = args as Record<string, unknown>;
@@ -382,7 +377,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
 
       case "comprehensive_analysis":
-        // Run all analyses
         const resumeAnalysis = await analyzeResume(typedArgs.resumeText as string);
         const atsScore = await calculateATSScore(typedArgs.resumeText as string);
         const skillGaps = await analyzeSkillGaps(typedArgs.resumeText as string);
@@ -453,12 +447,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   }
 });
 
-// List available tools
 server.setRequestHandler(ListToolsRequestSchema, async () => {
   return { tools };
 });
 
-// Start server with stdio transport
 async function main(): Promise<void> {
   const transport = new StdioServerTransport();
   await server.connect(transport);

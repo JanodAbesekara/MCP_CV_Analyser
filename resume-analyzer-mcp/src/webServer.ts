@@ -7,10 +7,8 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-// Import services
 import { parsePDF } from "./services/parserService.js";
 
-// Import tools
 import { analyzeResume } from "./tools/analyzeResume.js";
 import { calculateATSScore } from "./tools/atsScore.js";
 import { matchJob } from "./tools/jobMatch.js";
@@ -30,7 +28,6 @@ const projectRoot = path.resolve(__dirname, "..");
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// ── CORS Middleware (allow React dev server) ──────────────────────────────────
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -42,11 +39,9 @@ app.use((req, res, next) => {
   next();
 });
 
-// ── Body Parsing ──────────────────────────────────────────────────────────────
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
-// ── File Upload Setup ─────────────────────────────────────────────────────────
 const uploadDir = path.join(projectRoot, "uploads");
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
@@ -67,7 +62,6 @@ const upload = multer({
 
 const deleteFile = (p: string) => fs.unlink(p, () => {});
 
-// ── Health Check ──────────────────────────────────────────────────────────────
 app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
@@ -77,7 +71,6 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-// ── POST /api/upload — Parse PDF Resume ───────────────────────────────────────
 app.post("/api/upload", upload.single("resume"), async (req, res) => {
   if (!req.file) {
     res.status(400).json({ error: "No resume PDF file uploaded." });
@@ -101,7 +94,6 @@ app.post("/api/upload", upload.single("resume"), async (req, res) => {
   }
 });
 
-// ── POST /api/analyze — Run AI Tools ─────────────────────────────────────────
 app.post("/api/analyze", async (req, res) => {
   const {
     tool,
@@ -184,7 +176,6 @@ app.post("/api/analyze", async (req, res) => {
           generateCoverLetter(resumeText, jobDescription, companyName),
         ]);
 
-        // Optional job match (only if description provided)
         const jobMatch = jobDescription
           ? await matchJob(resumeText, jobDescription, jobTitle)
           : null;
@@ -223,7 +214,6 @@ app.post("/api/analyze", async (req, res) => {
   }
 });
 
-// ── Start ─────────────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`✅ AI Career Coach API running → http://localhost:${PORT}`);
   console.log(`   Gemini Model: gemini-pro`);

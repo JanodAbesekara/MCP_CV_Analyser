@@ -67,7 +67,6 @@ export default function ToolsPage({
           Select Analysis Tool
         </h2>
 
-        {/* Tool description */}
         {selectedTool && (
           <div className="summary-block" style={{ marginBottom: 18 }}>
             <p className="tool-description">
@@ -77,7 +76,6 @@ export default function ToolsPage({
           </div>
         )}
 
-        {/* Tool grid */}
         <div className="tool-grid">
           {TOOLS.map((t) => (
             <button
@@ -92,7 +90,6 @@ export default function ToolsPage({
           ))}
         </div>
 
-        {/* Contextual inputs */}
         {hasContext && (
           <div className="context-divider">
             <p className="context-title">Additional Details</p>

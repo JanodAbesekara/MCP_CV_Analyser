@@ -17,7 +17,6 @@ export default function UploadPage({
 
   return (
     <div style={{ display: "grid", gap: 18 }}>
-      {/* PDF Upload card */}
       <div className="card animate-in">
         <h2>
           <span className="icon-wrap">📁</span>
@@ -71,7 +70,6 @@ export default function UploadPage({
         {error && <div className="alert error-alert" style={{ marginTop: 12 }}>⚠ {error}</div>}
       </div>
 
-      {/* Paste text card */}
       <div className="card animate-in" style={{ animationDelay: "0.06s" }}>
         <h2>
           <span className="icon-wrap">📝</span>
