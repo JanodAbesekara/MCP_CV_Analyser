@@ -1,4 +1,4 @@
-import { callOllama } from "../services/aiService.js";
+import { callAI } from "../services/aiService.js";
 
 export interface ResumeAnalysis {
   fullName: string;
@@ -40,7 +40,7 @@ ${resumeText}
 Return ONLY the JSON object.`;
 
   try {
-    const response = await callOllama(prompt);
+    const response = await callAI(prompt);
     const analysisData = JSON.parse(response.content);
     return analysisData;
   } catch (error) {
@@ -48,3 +48,4 @@ Return ONLY the JSON object.`;
     throw new Error(`Failed to analyze resume: ${error}`);
   }
 }
+

@@ -1,4 +1,4 @@
-import { callOllama } from "../services/aiService.js";
+import { callAI } from "../services/aiService.js";
 
 export interface CoverLetter {
   content: string;
@@ -29,7 +29,7 @@ The cover letter should:
 Return ONLY the cover letter text, no additional commentary.`;
 
   try {
-    const response = await callOllama(prompt);
+    const response = await callAI(prompt);
     return {
       content: response.content,
       jobTitle: "Software Engineer",
@@ -40,3 +40,5 @@ Return ONLY the cover letter text, no additional commentary.`;
     throw new Error(`Failed to generate cover letter: ${error}`);
   }
 }
+
+

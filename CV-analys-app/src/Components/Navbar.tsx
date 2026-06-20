@@ -34,13 +34,7 @@ export default function Navbar({ tab, setTab, hasResult }: { tab: string; setTab
       </nav>
 
       <nav className="navbar-actions">
-        <a
-          href="#"
-          onClick={(e) => e.preventDefault()}
-          aria-label="Documentation"
-        >
-          Docs
-        </a>
+    
       </nav>
     </header>
   );

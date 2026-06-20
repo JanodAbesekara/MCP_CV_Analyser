@@ -26,20 +26,6 @@ if errorlevel 1 (
 
 echo [OK] Node.js and npm are installed
 
-REM Check if Ollama is running
-echo.
-echo Checking Ollama connection...
-curl -s http://localhost:11434/api/tags >nul 2>nul
-if errorlevel 1 (
-    echo [WARNING] Ollama is not running at http://localhost:11434
-    echo Please start Ollama with: ollama serve
-    echo.
-    pause
-    exit /b 1
-)
-
-echo [OK] Ollama is running
-
 REM Check npm dependencies
 echo.
 echo Checking dependencies...

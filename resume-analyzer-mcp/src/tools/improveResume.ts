@@ -1,4 +1,4 @@
-import { callOllama } from "../services/aiService.js";
+import { callAI } from "../services/aiService.js";
 
 export interface ResumeSuggestions {
   professionalSummary: string;
@@ -39,7 +39,7 @@ Focus on:
 Return ONLY the JSON object.`;
 
   try {
-    const response = await callOllama(prompt);
+    const response = await callAI(prompt);
     const suggestionsData = JSON.parse(response.content);
     return suggestionsData;
   } catch (error) {
@@ -47,3 +47,4 @@ Return ONLY the JSON object.`;
     throw new Error(`Failed to improve resume: ${error}`);
   }
 }
+

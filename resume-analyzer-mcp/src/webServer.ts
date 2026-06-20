@@ -19,6 +19,7 @@ import { generateCareerRoadmap } from "./tools/careerRoadmap.js";
 import { analyzeSkillGaps } from "./tools/skillGapAnalyzer.js";
 import { recommendJobs } from "./tools/jobRecommendations.js";
 import { generateFinalSummary } from "./utils/analysisUtils.js";
+import { runAgent } from "./agent/agentService.js";
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -66,8 +67,7 @@ app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
     message: "AI Career Coach API is running",
-    ollamaUrl: process.env.OLLAMA_API_URL || "http://localhost:11434",
-    model: process.env.OLLAMA_MODEL || "llama2",
+    aiModel: process.env.MISTRAL_API_KEY ? (process.env.MISTRAL_MODEL || "mistral-large") : "gemini-pro",
   });
 });
 
@@ -214,7 +214,33 @@ app.post("/api/analyze", async (req, res) => {
   }
 });
 
+app.post("/api/agent", async (req, res) => {
+  const { resumeText, goal, jobDescription, jobTitle, companyName, targetRole, industry, targetLevel, sessionId } = req.body;
+
+  if (!resumeText || !goal) {
+    res.status(400).json({ error: "resumeText and goal are required." });
+    return;
+  }
+
+  try {
+    const result = await runAgent(resumeText, goal, {
+      jobDescription,
+      jobTitle,
+      companyName,
+      targetRole,
+      industry,
+      targetLevel,
+    }, sessionId);
+
+    res.json({ success: true, ...result });
+  } catch (err: any) {
+    console.error("Agent execution error:", err);
+    res.status(500).json({ error: err?.message || String(err) });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`✅ AI Career Coach API running → http://localhost:${PORT}`);
   console.log(`   Gemini Model: gemini-pro`);
 });
+

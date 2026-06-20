@@ -1,4 +1,4 @@
-import { callOllama } from "../services/aiService.js";
+import { callAI } from "../services/aiService.js";
 
 export interface RoadmapPhase {
   month: string;
@@ -49,7 +49,7 @@ Create a practical, achievable roadmap that:
 Return ONLY the JSON object.`;
 
   try {
-    const response = await callOllama(prompt);
+    const response = await callAI(prompt);
     const roadmapData = JSON.parse(response.content);
     return roadmapData;
   } catch (error) {
@@ -57,3 +57,5 @@ Return ONLY the JSON object.`;
     throw new Error(`Failed to generate career roadmap: ${error}`);
   }
 }
+
+

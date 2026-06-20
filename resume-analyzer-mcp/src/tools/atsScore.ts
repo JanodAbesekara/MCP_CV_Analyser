@@ -1,4 +1,4 @@
-import { callOllama } from "../services/aiService.js";
+import { callAI } from "../services/aiService.js";
 
 export interface ATSScoreResult {
   score: number;
@@ -36,7 +36,7 @@ ${resumeText}
 Return ONLY the JSON object.`;
 
   try {
-    const response = await callOllama(prompt);
+    const response = await callAI(prompt);
     const scoreData = JSON.parse(response.content);
     return scoreData;
   } catch (error) {
@@ -44,3 +44,4 @@ Return ONLY the JSON object.`;
     throw new Error(`Failed to calculate ATS score: ${error}`);
   }
 }
+

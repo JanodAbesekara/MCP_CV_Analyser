@@ -1,3 +1,4 @@
+import "../polyfills.js";
 import fs from "fs";
 import { PDFParse } from "pdf-parse";
 

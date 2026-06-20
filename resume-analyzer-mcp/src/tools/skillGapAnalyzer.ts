@@ -1,4 +1,4 @@
-import { callOllama } from "../services/aiService.js";
+import { callAI } from "../services/aiService.js";
 
 export interface SkillGap {
   skill: string;
@@ -49,7 +49,7 @@ Analyze against modern ${industry} market requirements:
 Return ONLY the JSON object.`;
 
   try {
-    const response = await callOllama(prompt);
+    const response = await callAI(prompt);
     const gapAnalysisData = JSON.parse(response.content);
     return gapAnalysisData;
   } catch (error) {
@@ -57,3 +57,5 @@ Return ONLY the JSON object.`;
     throw new Error(`Failed to analyze skill gaps: ${error}`);
   }
 }
+
+

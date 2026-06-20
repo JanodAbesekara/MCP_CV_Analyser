@@ -1,4 +1,4 @@
-import { callOllama } from "../services/aiService.js";
+import { callAI } from "../services/aiService.js";
 
 export interface JobMatch {
   jobTitle: string;
@@ -31,7 +31,7 @@ ${jobDescription}
 Return ONLY the JSON object.`;
 
   try {
-    const response = await callOllama(prompt);
+    const response = await callAI(prompt);
     const matchData = JSON.parse(response.content);
     return matchData;
   } catch (error) {
@@ -39,3 +39,4 @@ Return ONLY the JSON object.`;
     throw new Error(`Failed to match job: ${error}`);
   }
 }
+

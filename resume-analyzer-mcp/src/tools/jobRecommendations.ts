@@ -1,4 +1,4 @@
-import { callOllama } from "../services/aiService.js";
+import { callAI } from "../services/aiService.js";
 
 export interface JobRecommendation {
   jobTitle: string;
@@ -60,7 +60,7 @@ For ${targetLevel} professionals:
 Return ONLY the JSON object.`;
 
   try {
-    const response = await callOllama(prompt);
+    const response = await callAI(prompt);
     const recommendationsData = JSON.parse(response.content);
     return recommendationsData;
   } catch (error) {
@@ -68,3 +68,5 @@ Return ONLY the JSON object.`;
     throw new Error(`Failed to generate job recommendations: ${error}`);
   }
 }
+
+
