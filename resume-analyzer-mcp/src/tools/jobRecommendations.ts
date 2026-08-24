@@ -48,7 +48,92 @@ Consider these roles:
 - AI/ML Engineer
 - Security Engineer
 - Data Engineer
+- MERN Stack Developer
+- PHP Developer
+- Laravel Developer
+- Python Developer
+- .NET Developer
+- WordPress Developer
+- Ruby on Rails Developer
+- Django Developer
+- Flask Developer
+- Express.js Developer
+- Software Engineer
+- QA Engineer
+- Angular Developer
+- AI Engineer
+- React Developer
+- Node.js Developer
+- Next.js Developer
+- Nuxt.js Developer
+- Vue.js Developer
+- Svelte.js Developer
 - Solutions Architect
+- Machine Learning Engineer
+- AI Engineer
+- Data Scientist
+- Mobile Developer (Android/iOS/React Native/Flutter)
+- UI/UX Designer
+- Product Manager
+- DevOps Engineer
+- Solutions Architect
+- Cybersecurity Analyst
+- QA Engineer
+- Big Data Engineer
+- Cloud Engineer (AWS/Azure/GCP)
+- Blockchain Developer
+- Game Developer
+- Embedded Systems Engineer
+- Robotics Engineer
+- Machine Learning Engineer
+- AI Engineer
+- Data Scientist
+- Mobile Developer (Android/iOS/React Native/Flutter)
+- UI/UX Designer
+- Product Manager
+- DevOps Engineer
+- Solutions Architect
+- Cybersecurity Analyst
+- QA Engineer
+- Big Data Engineer
+- Cloud Engineer (AWS/Azure/GCP)
+- Blockchain Developer
+- Game Developer
+- Embedded Systems Engineer
+- Robotics Engineer
+- AI Engineer
+- Data Scientist
+- Mobile Developer (Android/iOS/React Native/Flutter)
+- UI/UX Designer
+- Product Manager
+- DevOps Engineer
+- Solutions Architect
+- Cybersecurity Analyst
+- QA Engineer
+- Big Data Engineer
+- Cloud Engineer (AWS/Azure/GCP)
+- Blockchain Developer
+- Game Developer
+- Embedded Systems Engineer
+- Robotics Engineer
+- Machine Learning Engineer
+- AI Engineer
+- Data Scientist
+- Mobile Developer (Android/iOS/React Native/Flutter)
+- UI/UX Designer
+- Product Manager
+- DevOps Engineer
+- Solutions Architect
+- Cybersecurity Analyst
+- QA Engineer
+- Big Data Engineer
+- Cloud Engineer (AWS/Azure/GCP)
+- Blockchain Developer
+- Game Developer
+- Embedded Systems Engineer
+- Robotics Engineer
+
+
 
 For ${targetLevel} professionals:
 - Match based on experience and skills
